@@ -25,10 +25,24 @@ class LoginPage extends BasePage {
     return this.errorMessage();
   }
 
-  logInWith({ username, password }: Credentials): void {
+  typeUsername(username: string): void {
+    this.usernameInput().clear();
     this.usernameInput().type(username);
+  }
+
+  typePassword(password: string): void {
+    this.passwordInput().clear();
     this.passwordInput().type(password, { log: false });
+  }
+
+  clickLoginButton(): void {
     this.loginButton().click();
+  }
+
+  logInWith({ username, password }: Credentials): void {
+    this.typeUsername(username);
+    this.typePassword(password);
+    this.clickLoginButton();
   }
 
   protected landmark(): Cypress.Chainable<JQuery<HTMLElement>> {

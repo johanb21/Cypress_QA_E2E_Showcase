@@ -3,6 +3,11 @@ import { header, HeaderComponent } from '../components/header.component';
 export abstract class BasePage {
   protected abstract readonly path: string;
 
+  /** Full URL the page is expected at: baseUrl + path. */
+  getUrl(): string {
+    return `${Cypress.config('baseUrl')}${this.path}`;
+  }
+
   /**
    * SauceDemo is a single-page app on a static host: deep links such as /inventory.html
    * get HTTP 404, but the app still loads and renders the route. waitUntilLoaded()

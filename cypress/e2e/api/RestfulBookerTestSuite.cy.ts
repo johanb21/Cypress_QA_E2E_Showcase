@@ -63,7 +63,7 @@ describe('Restful-Booker API Test Suite', () => {
     });
 
     it('should update the Booking\'s checkout date via API', () => {
-      cy.authenticate(admin).then((token) =>
+      cy.restfulBookerAuthenticate(admin).then((token) =>
         cy.request<Booking>({
           method: 'PUT',
           url: apiUrl(ApiEndpoints.booking(bookingId)),
@@ -97,7 +97,7 @@ describe('Restful-Booker API Test Suite', () => {
     });
 
     it('should delete the Booking entry via API', () => {
-      cy.authenticate(admin).then((token) =>
+      cy.restfulBookerAuthenticate(admin).then((token) =>
         cy.request({
           method: 'DELETE',
           url: apiUrl(ApiEndpoints.booking(bookingId)),
@@ -115,7 +115,7 @@ describe('Restful-Booker API Test Suite', () => {
       if (createdBookingIds.length === 0) {
         return;
       }
-      cy.authenticate(admin).then((token) => {
+      cy.restfulBookerAuthenticate(admin).then((token) => {
         createdBookingIds.forEach((id) => {
           cy.request({
             method: 'DELETE',

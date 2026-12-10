@@ -6,44 +6,58 @@ import { checkoutCompletePage } from '../../pages/checkout-complete.page';
 import { checkoutInformationPage } from '../../pages/checkout-information.page';
 import { checkoutOverviewPage } from '../../pages/checkout-overview.page';
 import { inventoryPage } from '../../pages/inventory.page';
-import { asLineItems, sumPrices } from '../../utils/price';
 
 describe('SauceDemo: Checkout Test Suite', () => {
   let customer: CustomerInformation;
 
   beforeEach(() => {
+    //Defining customer and login user.
     cy.fixture<CustomerInformation>('ui/customer').then((fixture) => (customer = fixture));
-    cy.fixture<UsersFixture>('ui/sauceDemoUsers').then((users) => cy.login(users.standard));
+    cy.fixture<UsersFixture>('ui/sauceDemoUsers').then((users) => cy.sauceDemoLogin(users.standard));
   });
 
   it('completes the purchase of two distinct products and confirms the order', () => {
+    //ADDING PRODUCTS TO CART.
+    cy.url().should('eq', inventoryPage.getUrl());
+    inventoryPage.header.getTitle().should('be.visible');
     inventoryPage.addRandomProductsToCart(2).as('selectedProducts', { type: 'static' });
 
     inventoryPage.header.openCart();
     cartPage.waitUntilLoaded();
+    cy.url().should('eq', cartPage.getUrl());
+    cartPage.header.getTitle().should('be.visible');
 
+    //PROCEEDING TO CHECKOUT.
     cartPage.checkout();
     checkoutInformationPage.waitUntilLoaded();
+    cy.url().should('eq', checkoutInformationPage.getUrl());
+    checkoutInformationPage.header.getTitle().should('be.visible');
 
-    checkoutInformationPage.fillIn(customer);
-    checkoutInformationPage.continue();
+    //FILLING IN CUSTOMER INFO.
+    checkoutInformationPage.fillInCustomerInfo(customer);
+    checkoutInformationPage.clickContinueButton();
     checkoutOverviewPage.waitUntilLoaded();
+    cy.url().should('eq', checkoutOverviewPage.getUrl());
+    checkoutOverviewPage.header.getTitle().should('be.visible');
 
     cy.get<Product[]>('@selectedProducts').then((selectedProducts) => {
-      // checkoutOverviewPage.lineItems.readLineItems().should('have.deep.members', asLineItems(selectedProducts));
-      // checkoutOverviewPage.priceSummary().should(({ itemTotal, tax, total }) => {
-      //   expect(itemTotal, 'item total = sum of selected prices').to.be.closeTo(sumPrices(selectedProducts), 0.001);
-      //   expect(total, 'total = item total + tax').to.be.closeTo(itemTotal + tax, 0.001);
-      // });
       selectedProducts.forEach((product) => {
+        //Validating that the correct product is added.
         checkoutOverviewPage.lineItems.getItemNamed(product.name).should('be.visible');
-        //checkoutOverviewPage.lineItems.getItemNamed(product.name).find('[data-test="inventory-item-price"]').should('have.text', `$${product.price.toFixed(2)}`);
+        //Validating that specifically 1 instance of the product was added.
+        checkoutOverviewPage.lineItems.getItemQuantity(product.name)
+          .should('be.visible')
+          .and('have.text', product.quantity.toString());
       });
     });
 
+    //FINALIZING PAYMENT.
     checkoutOverviewPage.finish();
     checkoutCompletePage.waitUntilLoaded();
+    cy.url().should('eq', checkoutCompletePage.getUrl());
+    checkoutCompletePage.header.getTitle().should('be.visible');
 
+    //VALIDATING COMPLETION AND CART DISPOSAL.
     checkoutCompletePage.getConfirmationHeader().should('have.text', 'Thank you for your order!');
     checkoutCompletePage.header.getCartBadge().should('not.exist');
   });

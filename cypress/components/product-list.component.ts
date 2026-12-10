@@ -1,24 +1,21 @@
-import type { LineItem, Product } from '../models/ui/product.model';
-import { parsePrice } from '../utils/price';
+import type { Product } from '../models/ui/product.model';
 
 /**
  * List of product cards. SauceDemo renders products with the same `inventory-item`
  * markup on the inventory, cart and checkout overview pages.
  */
 export class ProductListComponent {
-  /** Selectors used inside a card that has already been found (jQuery `.find`). */
   protected readonly nameSelector = '[data-test="inventory-item-name"]';
-  protected readonly priceSelector = '[data-test="inventory-item-price"]';
-  /** Only rendered on the cart and checkout overview pages. */
   protected readonly quantitySelector = '[data-test="item-quantity"]';
 
   protected readonly items = () => cy.get('[data-test="inventory-item"]');
 
-  /** The card whose product name equals `name` exactly, so "Onesie" never matches "Sauce Labs Onesie". */
+  // Navigating through DOM starting from a specific name selector context.
   protected readonly itemNamed = (name: string) =>
-    cy
-      .contains(this.nameSelector, new RegExp(`^${Cypress._.escapeRegExp(name)}$`))
-      .closest('[data-test="inventory-item"]');
+    cy.contains(this.nameSelector, new RegExp(`^${Cypress._.escapeRegExp(name)}$`)).closest('[data-test="inventory-item"]');
+
+  // Navigating to quantity based on specific name selector context.
+  protected readonly itemQuantity = (name: string) => this.itemNamed(name).find(this.quantitySelector);
 
   getItems(): Cypress.Chainable<JQuery<HTMLElement>> {
     return this.items();
@@ -28,27 +25,18 @@ export class ProductListComponent {
     return this.itemNamed(name);
   }
 
-  readProducts(): Cypress.Chainable<Product[]> {
-    return this.items().then(($items) => Cypress._.map($items, (item) => this.toProduct(Cypress.$(item))));
+  getItemQuantity(name: string): Cypress.Chainable<JQuery<HTMLElement>> {
+    return this.itemQuantity(name);
   }
 
-  /** Products with their quantity. Use on the cart and checkout overview pages, where the quantity is shown. */
-  readLineItems(): Cypress.Chainable<LineItem[]> {
-    return this.items().then(($items) =>
-      Cypress._.map($items, (item) => {
-        const $item = Cypress.$(item);
-        return {
-          ...this.toProduct($item),
-          quantity: Number($item.find(this.quantitySelector).text()),
-        };
-      }),
-    );
+  readProducts(): Cypress.Chainable<Product[]> {
+    return this.items().then(($items) => Cypress._.map($items, (item) => this.toProduct(Cypress.$(item))));
   }
 
   protected toProduct($item: JQuery<HTMLElement>): Product {
     return {
       name: $item.find(this.nameSelector).text().trim(),
-      price: parsePrice($item.find(this.priceSelector).text()),
+      quantity: 0,
     };
   }
 }

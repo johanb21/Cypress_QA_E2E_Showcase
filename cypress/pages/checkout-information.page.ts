@@ -26,13 +26,29 @@ class CheckoutInformationPage extends StorePage {
     return this.continueButton();
   }
 
-  fillIn({ firstName, lastName, postalCode }: CustomerInformation): void {
+  typeFirstName(firstName: string): void {
+    this.firstNameInput().clear();
     this.firstNameInput().type(firstName);
+  }
+  
+  typeLastName(lastName: string): void {
+    this.lastNameInput().clear();
     this.lastNameInput().type(lastName);
+  }
+
+  typePostalCode(postalCode: string): void {
+    this.postalCodeInput().clear();
     this.postalCodeInput().type(postalCode);
   }
 
-  continue(): void {
+  fillInCustomerInfo(customer: CustomerInformation): void {
+    this.typeFirstName(customer.firstName);
+    this.typeLastName(customer.lastName);
+    this.typePostalCode(customer.postalCode);
+  }
+
+
+  clickContinueButton(): void {
     this.continueButton().click();
   }
 }

@@ -43,7 +43,10 @@ class InventoryPage extends StorePage {
       }
       const selected = Cypress._.sampleSize(available, count);
       cy.log(`Selected products: ${selected.map((product) => product.name).join(', ')}`);
-      selected.forEach((product) => this.addToCart(product.name));
+      selected.forEach((product) => {
+        this.addToCart(product.name);
+        product.quantity += 1;
+      });
       return cy.wrap(selected, { log: false });
     });
   }

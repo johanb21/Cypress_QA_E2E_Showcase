@@ -5,9 +5,7 @@ import { inventoryPage } from '../pages/inventory.page';
 import { loginPage } from '../pages/login.page';
 import { ApiEndpoints, apiUrl, HttpStatus, jsonHeaders } from '../utils/api';
 
-Cypress.Commands.add('getByTestId', (id: string) => cy.get(`[data-test="${id}"]`));
-
-Cypress.Commands.add('authenticate', (credentials: Credentials) => {
+Cypress.Commands.add('restfulBookerAuthenticate', (credentials: Credentials) => {
   return cy.request<AuthToken>({
       method: 'POST',
       url: apiUrl(ApiEndpoints.auth),
@@ -19,12 +17,12 @@ Cypress.Commands.add('authenticate', (credentials: Credentials) => {
       if (status !== HttpStatus.Ok || !body?.token) {
         throw new Error(`Authentication failed for "${credentials.username}" (${status}): ${JSON.stringify(body)}`);
       }
-      Cypress.log({ name: 'authenticate', message: credentials.username });
+      Cypress.log({ name: 'restfulBookerAuthenticate', message: credentials.username });
       return cy.wrap(body.token, { log: false }).as('authToken', { type: 'static' });
     });
 });
 
-Cypress.Commands.add('login', (user: Credentials) => {
+Cypress.Commands.add('sauceDemoLogin', (user: Credentials) => {
   const sessionId = `ui-login-${user.username}`;
   cy.session(sessionId,
     () => {

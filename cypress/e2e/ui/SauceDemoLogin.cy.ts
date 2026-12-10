@@ -10,7 +10,7 @@ describe('SauceDemo: Login Test Suite', () => {
     loginPage.open();
   });
 
-  it('takes a standard user to the products page', () => {
+  it('should successfully login a standard user', () => {
     loginPage.logInWith(users.standard);
 
     cy.location('pathname').should('eq', '/inventory.html');
@@ -18,7 +18,7 @@ describe('SauceDemo: Login Test Suite', () => {
     inventoryPage.products.getItems().should('have.length.greaterThan', 0);
   });
 
-  it('keeps a locked-out user on the login page and explains why', () => {
+  it('should prevent a locked user from logging in (negative test case)', () => {
     loginPage.logInWith(users.lockedOut);
 
     loginPage.getErrorMessage()
