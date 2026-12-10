@@ -1,0 +1,21 @@
+{
+  "name": "cypress_qa_e2e_showcase",
+  "version": "1.0.0",
+  "description": "This is a Showcase of an End-to-End and API Automated Testing Solution made in Cypress/Typescript.",
+  "author": "Johan Brenes Hernandez",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "cy:run:chrome": "cypress run --browser chrome",
+    "cy:run:headed": "cypress run --headed",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "cypress": "^16.5.1",
+    "typescript": "^7.0.2"
+  }
+}
