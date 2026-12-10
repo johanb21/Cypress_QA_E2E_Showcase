@@ -28,7 +28,7 @@ describe('SauceDemo: Checkout Test Suite', () => {
     cartPage.header.getTitle().should('be.visible');
 
     //PROCEEDING TO CHECKOUT.
-    cartPage.checkout();
+    cartPage.clickCheckoutButton();
     checkoutInformationPage.waitUntilLoaded();
     cy.url().should('eq', checkoutInformationPage.getUrl());
     checkoutInformationPage.header.getTitle().should('be.visible');

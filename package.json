@@ -11,6 +11,7 @@
     "cy:run:headed": "cypress run --headed",
     "cy:run:chrome": "cypress run --browser chrome",
     "test:api": "cypress run --spec 'cypress/e2e/api/**/*.cy.ts'",
+    "test:api:headed": "cypress run --headed --spec 'cypress/e2e/api/**/*.cy.ts'",
     "test:ui": "cypress run --spec 'cypress/e2e/ui/**/*.cy.ts'",
     "test:ui:headed": "cypress run --headed --spec 'cypress/e2e/ui/**/*.cy.ts'",
     "typecheck": "tsc --noEmit"

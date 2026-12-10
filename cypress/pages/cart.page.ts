@@ -12,7 +12,7 @@ class CartPage extends StorePage {
     return this.checkoutButton();
   }
 
-  checkout(): void {
+  clickCheckoutButton(): void {
     this.checkoutButton().click();
   }
 }
