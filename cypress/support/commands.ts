@@ -1,41 +1,42 @@
 /// <reference types="cypress" />
-// ***********************************************
-// This example commands.ts shows you how to
-// create various custom commands and overwrite
-// existing commands.
-//
-// For more comprehensive examples of custom
-// commands please read more here:
-// https://on.cypress.io/custom-commands
-// ***********************************************
-//
-//
-// -- This is a parent command --
-// Cypress.Commands.add('login', (email, password) => { ... })
-//
-//
-// -- This is a child command --
-// Cypress.Commands.add('drag', { prevSubject: 'element'}, (subject, options) => { ... })
-//
-//
-// -- This is a dual command --
-// Cypress.Commands.add('dismiss', { prevSubject: 'optional'}, (subject, options) => { ... })
-//
-//
-// -- This will overwrite an existing command --
-// Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
-//
-// declare global {
-//   namespace Cypress {
-//     interface Chainable {
-//       login(email: string, password: string): Chainable<void>
-//       drag(subject: string, options?: Partial<TypeOptions>): Chainable<Element>
-//       dismiss(subject: string, options?: Partial<TypeOptions>): Chainable<Element>
-//       visit(originalFn: CommandOriginalFn, url: string, options: Partial<VisitOptions>): Chainable<Element>
-//     }
-//   }
-// }
+import type { AuthToken } from '../models/api/booking.model';
+import type { Credentials } from '../models/shared/credentials.model';
+import { inventoryPage } from '../pages/inventory.page';
+import { loginPage } from '../pages/login.page';
+import { ApiEndpoints, apiUrl, HttpStatus, jsonHeaders } from '../utils/api';
 
-Cypress.Commands.add('getByTestId', (id: string) => {
-  return cy.get(`[data-test="${id}"]`)
-})
+Cypress.Commands.add('getByTestId', (id: string) => cy.get(`[data-test="${id}"]`));
+
+Cypress.Commands.add('authenticate', (credentials: Credentials) => {
+  return cy.request<AuthToken>({
+      method: 'POST',
+      url: apiUrl(ApiEndpoints.auth),
+      headers: jsonHeaders,
+      body: credentials,
+      log: false, // keeps the password out of the command log
+    }).then(({ status, body }) => {
+      // Restful-Booker answers bad credentials with 200 + { reason }, so check the body too.
+      if (status !== HttpStatus.Ok || !body?.token) {
+        throw new Error(`Authentication failed for "${credentials.username}" (${status}): ${JSON.stringify(body)}`);
+      }
+      Cypress.log({ name: 'authenticate', message: credentials.username });
+      return cy.wrap(body.token, { log: false }).as('authToken', { type: 'static' });
+    });
+});
+
+Cypress.Commands.add('login', (user: Credentials) => {
+  const sessionId = `ui-login-${user.username}`;
+  cy.session(sessionId,
+    () => {
+      loginPage.open();
+      loginPage.logInWith(user);
+      inventoryPage.waitUntilLoaded();
+    },
+    {
+      validate: () => {
+        cy.getCookie('session-username').its('value').should('eq', user.username);
+      },
+    },
+  );
+  inventoryPage.open();
+});

@@ -15,3 +15,6 @@
 
 // Import commands.js using ES2015 syntax:
 import './commands'
+import './apiHelpers'
+// Hooks the HTML reporter into each test (attaches failure screenshots to the report)
+import 'cypress-mochawesome-reporter/register'
