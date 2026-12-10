@@ -226,7 +226,6 @@ These are re-usable components across SauceDemo's web application that are imple
 
 ### Design decisions and notes:
 
-<!-- TODO: in your own words, why POM over Screenplay, locator strategy, wait strategy, test isolation / data clean-up, etc. -->
 Page Object Model was the main design pattern chosen for this framework:
 - Each Page Object is responsible for a single web screen
 - Page Objects are responsible for storing strong, reliable locators, as well as the available user interaction function that can be executed with such locators.
@@ -235,13 +234,15 @@ Page Object Model was the main design pattern chosen for this framework:
 - Each test case (it()) is atomic, containing a single test scenario each.
 - Cypress Commands are added as re-usable logic is needed across the framework.
 
-After an architectural assessment, I decided Screenplay pattern was ultimately not a fit for this automated solution, based on the requirements of the presented challenge. Being that the current Page Objects hold a small quantity of locators and logicand there is no plan for scalability, and that there are not large sets of roles and user permissions. Hence, POM is a suitable design pattern that still ensures scalability, maintainability, and is easy to read for other engineers without over-engineering/unnecessary abstraction in the code.
+After an architectural assessment, I decided Screenplay pattern was ultimately not a fit for this automated solution, based on the requirements of the presented challenge. Being that the current Page Objects hold a small quantity of locators and logic and there is no plan for scalability, and that there are not large sets of roles and user permissions. Hence, POM is a suitable design pattern that still ensures scalability, maintainability, and is easy to read for other engineers without over-engineering/unnecessary abstraction in the code.
 In case Screenplay pattern should be implemented, a cypress/screenplay folder should be created along with the subfolders: abilities, core, tasks, questions.
 
 API authentication and token retrieval were moved into helper Cypress command to avoid dependency between tests (like relying on the Authentication test case to be successful in order to have the token for further tests like the Update test case), while checking if the session is still active to avoid re-running authentication.
 
 To increase maintainability, createBooking() and getBooking() were added as helper commands (on a separate apiHelpers.ts file for structure) since the both requests were constantly reused across tests.
 Following the same principle, an util/api.ts file was created to setup the API context implemented across tests.
+
+Test data created dinamically during test execution is disposed at the end of the tests.
 
 Typescript interfaces, const, and enums were implemented to reinforce data structures and type safety.
 
@@ -250,6 +251,8 @@ Typecheck was added for CI in the .yml config as an extra layer of validation in
 To avoid test dependency, logic like authentication, token and Booking entry creation were managed separately for each test case.
 
 On most of the folders, there are /api and /ui subfolders available for easier readability of the framework.
+
+Multiple comments are added across the code for easier understanding of the implemented logic.
 
 Mochawesome and JUNIT reporters were integrated into the framework. Mochawesome generate an HTML reporter and JUNIT generates a XML reporter easily readable on Github Actions (done with 'cypress-multi-reporters').
 
