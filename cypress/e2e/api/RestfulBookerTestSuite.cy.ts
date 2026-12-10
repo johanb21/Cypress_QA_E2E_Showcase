@@ -6,7 +6,7 @@ import { ApiEndpoints, apiUrl, authCookie, HttpStatus, jsonHeaders } from '../..
 describe('Restful-Booker API Test Suite', () => {
   let admin: Credentials;
   let booking: Booking;
-  let rescheduled: Booking;
+  let rescheduledBooking: Booking;
   let createdBookingIds: number[];
 
   beforeEach(() => {
@@ -15,9 +15,9 @@ describe('Restful-Booker API Test Suite', () => {
     cy.fixture<ApiCredentialsFixture>('api/bookerApiCredentials').then((fixture) => (admin = fixture.admin));
     cy.fixture<BookingFixture>('api/booking').then((fixture) => {
       booking = fixture.booking;
-      rescheduled = {
+      rescheduledBooking = {
         ...fixture.booking,
-        bookingdates: { ...fixture.booking.bookingdates, checkout: fixture.rescheduledCheckout },
+        bookingdates: { ...fixture.booking.bookingdates, checkout: fixture.newCheckout },
       };
     });
   });
@@ -35,11 +35,11 @@ describe('Restful-Booker API Test Suite', () => {
     });
   });
 
-  it('should create a Booking entry via API', () => {
+  it('should create a Booking entry via POST API', () => {
     cy.createBooking(booking).then(({ status, body }) => {
       expect(status, 'status').to.eq(HttpStatus.Ok);
       expect(body.bookingid, 'bookingid').to.be.a('number').and.be.greaterThan(0);
-      expect(body.booking, 'echoed booking').to.deep.equal(booking);
+      expect(body.booking, 'booking obj').to.deep.equal(booking);
     });
   });
 
@@ -55,57 +55,65 @@ describe('Restful-Booker API Test Suite', () => {
       });
     });
 
-    it('should retrieve the Booking entry previously created via API', () => {
+    it('should retrieve the Booking entry previously created via GET API', () => {
       cy.getBooking(bookingId).then(({ status, body }) => {
         expect(status, 'status').to.eq(HttpStatus.Ok);
-        expect(body, 'booking').to.deep.equal(booking);
+        expect(body, 'booking obj').to.deep.equal(booking);
       });
     });
 
-    it('should update the Booking\'s checkout date via API', () => {
+    it('should update the Booking\'s checkout date via PUT API', () => {
       cy.restfulBookerAuthenticate(admin).then((token) =>
         cy.request<Booking>({
           method: 'PUT',
           url: apiUrl(ApiEndpoints.booking(bookingId)),
           headers: { ...jsonHeaders, ...authCookie(token) },
-          body: rescheduled,
+          body: rescheduledBooking,
         }),
       ).then(({ status, body }) => {
+        //Validating update data.
         expect(status, 'status').to.eq(HttpStatus.Ok);
-        expect(body, 'updated booking').to.deep.equal(rescheduled);
+        expect(body, 'updated booking obj').to.deep.equal(rescheduledBooking);
+        expect(body.bookingdates.checkout, 'updated checkout date').to.eq(rescheduledBooking.bookingdates.checkout);
       });
 
-      // The PUT response alone does not prove the change was stored: read it back.
+      // Validating that the update is persisted.
       cy.getBooking(bookingId).then(({ body }) => {
-        expect(body.bookingdates.checkout, 'stored checkout').to.eq(rescheduled.bookingdates.checkout);
-        expect(body, 'all other fields unchanged').to.deep.equal(rescheduled);
+        expect(body.bookingdates.checkout, 'updated checkout date').to.eq(rescheduledBooking.bookingdates.checkout);
+        expect(body, 'updated booking obj').to.deep.equal(rescheduledBooking);
       });
     });
 
-    it('should return an error code when updating without a valid token', () => {
+    it('should return an error code when updating without a valid token (Negative Test Case)', () => {
       cy.request({
         method: 'PUT',
         url: apiUrl(ApiEndpoints.booking(bookingId)),
         headers: jsonHeaders,
-        body: rescheduled,
+        body: rescheduledBooking,
         failOnStatusCode: false,
       }).its('status')
       //Checking for 403
       .should('eq', HttpStatus.Forbidden);
 
-      cy.getBooking(bookingId).its('body').should('deep.equal', booking);
+      cy.getBooking(bookingId).then(({ body }) => {
+        //Validating that the update was not persisted on error.
+        expect(body, 'booking obj').to.deep.equal(booking);
+        expect(body.bookingdates.checkout, 'checkout date').to.eq(booking.bookingdates.checkout);
+      });
     });
 
-    it('should delete the Booking entry via API', () => {
+    it('should delete the Booking entry via DELETE API', () => {
       cy.restfulBookerAuthenticate(admin).then((token) =>
         cy.request({
           method: 'DELETE',
           url: apiUrl(ApiEndpoints.booking(bookingId)),
           headers: authCookie(token),
         }),
-      ).its('status').should('eq', HttpStatus.Created);
+      ).its('status')
+      //Checking for 201
+      .should('eq', HttpStatus.Created);
 
-      //Checking for 404
+      //Checking for 404, validating deleted data is no longer persisted.
       cy.getBooking(bookingId).its('status').should('eq', HttpStatus.NotFound);
     });
 

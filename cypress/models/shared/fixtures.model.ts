@@ -9,7 +9,7 @@ export interface ApiCredentialsFixture {
 /** Shape of fixtures/api/booking.json */
 export interface BookingFixture {
   booking: Booking;
-  rescheduledCheckout: string;
+  newCheckout: string;
 }
 
 /** Shape of fixtures/ui/sauceDemoUsers.json */
