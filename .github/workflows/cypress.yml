@@ -1,0 +1,54 @@
+name: Cypress E2E-API Showcase
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+# A newer push to the same branch/PR cancels the run still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write # dorny/test-reporter publishes the JUnit results as a check run
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      # Installs dependencies (npm ci) and the Cypress binary, both cached,
+      # runs the type check as the build step, then runs every spec headless.
+      - name: Run Cypress API + UI specs
+        uses: cypress-io/github-action@v7
+        with:
+          build: npm run typecheck
+          browser: chrome
+
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: cypress-html-report
+          path: cypress/reports/html
+          retention-days: 14
+
+      - name: Publish test results to GitHub
+        if: ${{ !cancelled() }}
+        uses: dorny/test-reporter@v3
+        with:
+          name: Cypress results
+          path: cypress/reports/junit/*.xml
+          reporter: java-junit
